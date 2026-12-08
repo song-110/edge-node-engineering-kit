@@ -1,0 +1,36 @@
+{
+  "schema_version": "edgekit.interface/1.0",
+  "interface": {
+    "name": "sensor.read.v1",
+    "version": "1.0.0",
+    "owner": "sensor-platform",
+    "stability": "stable",
+    "operations": [
+      {
+        "name": "read_sample",
+        "mode": "request_response",
+        "timeout_ms": 100,
+        "idempotency": "supported",
+        "retry": {
+          "max_attempts": 2,
+          "backoff_ms": 20
+        },
+        "backpressure": "reject",
+        "fallback": "degrade",
+        "errors": [
+          "DEVICE_OFFLINE",
+          "DEVICE_TIMEOUT",
+          "INVALID_SAMPLE",
+          "VERSION_MISMATCH"
+        ]
+      }
+    ],
+    "compatibility": {
+      "minimum_peer_major": 1,
+      "capabilities": [
+        "sensor.quality",
+        "sensor.raw_value"
+      ]
+    }
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "schema_version": "edgekit.sensor/1.0",
+  "sensor": {
+    "id": "env.temperature.01",
+    "model": "generic-i2c-temperature",
+    "category": "i2c_scalar",
+    "transport": {
+      "kind": "i2c",
+      "instance": "i2c1",
+      "address": "0x40"
+    },
+    "measurement": {
+      "type": "scalar",
+      "unit": "degC",
+      "minimum": -40,
+      "maximum": 125,
+      "accuracy": 0.5
+    },
+    "ownership": {
+      "device_owner": "local",
+      "service": "sensor-gateway"
+    },
+    "sampling": {
+      "mode": "periodic",
+      "nominal_hz": 1,
+      "timeout_ms": 50
+    },
+    "health": {
+      "degraded_after_failures": 3,
+      "offline_after_failures": 5
+    },
+    "integration": {
+      "driver": "generic_temperature",
+      "board_binding": "lab-board-a",
+      "status": "host_tested",
+      "calibration_required": true
+    }
+  }
+}

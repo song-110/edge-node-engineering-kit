@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/edgekit/schemas/sensor-manifest.schema.json",
+  "title": "EdgeKit Sensor Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "sensor"],
+  "properties": {
+    "schema_version": {
+      "const": "edgekit.sensor/1.0"
+    },
+    "sensor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "model",
+        "category",
+        "transport",
+        "measurement",
+        "ownership",
+        "sampling",
+        "health",
+        "integration"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_.-]{2,63}$"
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1
+        },
+        "category": {
+          "enum": [
+            "i2c_scalar",
+            "i2c_vector",
+            "adc",
+            "digital",
+            "gpio",
+            "video",
+            "other"
+          ]
+        },
+        "transport": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["kind", "instance"],
+          "properties": {
+            "kind": {
+              "enum": ["i2c", "gpio", "adc", "spi", "uart", "video", "virtual"]
+            },
+            "instance": {
+              "type": "string",
+              "minLength": 1
+            },
+            "address": {
+              "type": "string",
+              "pattern": "^0x[0-9A-Fa-f]{2,4}$"
+            },
+            "channel": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "measurement": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "unit", "minimum", "maximum"],
+          "properties": {
+            "type": {
+              "enum": ["scalar", "boolean", "vector", "raw"]
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minimum": {
+              "type": "number"
+            },
+            "maximum": {
+              "type": "number"
+            },
+            "accuracy": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            }
+          }
+        },
+        "ownership": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["device_owner", "service"],
+          "properties": {
+            "device_owner": {
+              "enum": ["local", "remote", "shared"]
+            },
+            "service": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "sampling": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["mode", "nominal_hz", "timeout_ms"],
+          "properties": {
+            "mode": {
+              "enum": ["periodic", "on_demand", "event"]
+            },
+            "nominal_hz": {
+              "type": "number",
+              "exclusiveMinimum": 0
+            },
+            "timeout_ms": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "health": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["degraded_after_failures", "offline_after_failures"],
+          "properties": {
+            "degraded_after_failures": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "offline_after_failures": {
+              "type": "integer",
+              "minimum": 2
+            }
+          }
+        },
+        "integration": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["driver", "board_binding", "status"],
+          "properties": {
+            "driver": {
+              "type": "string",
+              "minLength": 1
+            },
+            "board_binding": {
+              "type": "string",
+              "minLength": 1
+            },
+            "status": {
+              "enum": ["design", "host_tested", "board_tested", "released"]
+            },
+            "calibration_required": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    }
+  }
+}

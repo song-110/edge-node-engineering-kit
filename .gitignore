@@ -1,0 +1,16 @@
+__pycache__/
+*.py[cod]
+*.o
+*.so
+*.dll
+*.exe
+.pytest_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

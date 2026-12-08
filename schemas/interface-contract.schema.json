@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.invalid/edgekit/schemas/interface-contract.schema.json",
+  "title": "EdgeKit Interface Contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "interface"],
+  "properties": {
+    "schema_version": {
+      "const": "edgekit.interface/1.0"
+    },
+    "interface": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version",
+        "owner",
+        "stability",
+        "operations",
+        "compatibility"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9.-]{2,63}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "owner": {
+          "type": "string",
+          "minLength": 1
+        },
+        "stability": {
+          "enum": ["experimental", "stable", "deprecated"]
+        },
+        "operations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "mode",
+              "timeout_ms",
+              "idempotency",
+              "retry",
+              "backpressure",
+              "fallback",
+              "errors"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_.-]{2,63}$"
+              },
+              "mode": {
+                "enum": ["request_response", "event", "stream"]
+              },
+              "timeout_ms": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "idempotency": {
+                "enum": ["required", "supported", "forbidden"]
+              },
+              "retry": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["max_attempts", "backoff_ms"],
+                "properties": {
+                  "max_attempts": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 5
+                  },
+                  "backoff_ms": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                }
+              },
+              "backpressure": {
+                "enum": ["reject", "queue", "shed", "block_with_deadline"]
+              },
+              "fallback": {
+                "enum": ["local", "alternate_node", "fail", "degrade"]
+              },
+              "errors": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^[A-Z][A-Z0-9_]+$"
+                }
+              }
+            }
+          }
+        },
+        "compatibility": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["minimum_peer_major", "capabilities"],
+          "properties": {
+            "minimum_peer_major": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "capabilities": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_.-]+$"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

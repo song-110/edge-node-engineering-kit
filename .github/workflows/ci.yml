@@ -1,0 +1,35 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate contracts
+        env:
+          PYTHONPATH: src
+        run: python -m edgekit.cli validate examples
+      - name: Run Python tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -v
+      - name: Audit release contents
+        run: python tools/release_audit.py .
+      - name: Compile and run C test
+        run: |
+          cc -std=c11 -Wall -Wextra -Werror -Iinclude \
+            examples/c/sensor_adapter_example.c \
+            src/edgekit/sensor.c \
+            tests/c/sensor_api_test.c \
+            -o sensor_api_test
+          ./sensor_api_test
